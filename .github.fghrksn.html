@@ -1,0 +1,488 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>N.U.M. — Unnecessary Machine</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+height:100vh;overflow:hidden;background:#030508;color:white;
+font-family:Arial,sans-serif;display:flex;align-items:center;
+justify-content:center;transition:background .5s
+}
+#universe,#particles{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#universe{z-index:0}
+#particles{z-index:5}
+.aurora{
+position:fixed;inset:-50%;pointer-events:none;
+background:radial-gradient(ellipse at 30% 40%,#153b5140,transparent 40%),
+radial-gradient(ellipse at 70% 60%,#293c5940,transparent 40%);
+filter:blur(70px);animation:aurora 12s infinite alternate
+}
+@keyframes aurora{to{transform:rotate(25deg) scale(1.3)}}
+.interface{position:relative;z-index:2;width:min(94vw,600px);text-align:center}
+.topline{color:#8195a5;font-size:10px;letter-spacing:5px;margin-bottom:12px}
+h1{
+font-size:clamp(23px,6vw,42px);letter-spacing:4px;
+background:linear-gradient(110deg,#555,white,#788b9d,white);
+background-size:200%;-webkit-background-clip:text;color:transparent;
+animation:shine 5s linear infinite
+}
+@keyframes shine{to{background-position:200% center}}
+.subtitle{font-size:10px;letter-spacing:4px;color:#667987;margin-top:12px}
+.machine{height:300px;display:flex;align-items:center;justify-content:center;position:relative;perspective:900px}
+.core{
+position:relative;width:145px;height:145px;border-radius:50%;
+background:radial-gradient(circle at 30% 25%,#fff,#aebbc5 8%,#53616c 22%,#10171e 45%,#05080c 65%,#b4c5d3 72%,#17232e 85%);
+box-shadow:inset -12px -12px 25px #000,inset 8px 8px 20px #ffffff55,0 0 35px #8acbff55,0 0 100px #398bff33;
+animation:float 4s ease-in-out infinite;z-index:3;transition:1s
+}
+.core:before{content:"";position:absolute;inset:15px;border-radius:50%;border:1px solid #ffffff55;box-shadow:0 0 20px #ffffff33}
+.core:after{content:"";position:absolute;inset:35px;border-radius:50%;background:radial-gradient(circle,#eaf8ff,#78c8ff 20%,#245a88 55%,transparent 75%);filter:blur(4px)}
+@keyframes float{50%{transform:translateY(-13px) rotate(8deg)}}
+.orbit{position:absolute;width:230px;height:85px;border:2px solid #a6d9ff77;border-radius:50%;transform:rotate(-35deg);box-shadow:0 0 12px #63baff55;transition:1s}
+.orbit.two{width:260px;height:105px;transform:rotate(55deg);border-color:#ffffff55}
+.orbit.three{width:190px;height:190px;border:1px dashed #91cfff66}
+.machine:before{content:"";position:absolute;width:270px;height:270px;border-radius:50%;border:1px solid #ffffff0c;box-shadow:0 0 80px #268bff15}
+.status{font-size:10px;letter-spacing:4px;color:#6d8495}
+.message{margin:22px 0;min-height:22px;color:#d0e6f4;font-size:13px;letter-spacing:2px}
+button{
+border:1px solid #a7c7dc88;background:linear-gradient(135deg,#ffffff15,#53687922);
+color:white;padding:17px 35px;letter-spacing:4px;font-size:11px;
+cursor:pointer;backdrop-filter:blur(12px);transition:.3s
+}
+button:hover{box-shadow:0 0 35px #72bdff66;border-color:white}
+button:active{transform:scale(.94)}
+.counter{margin-top:22px;font-size:9px;letter-spacing:3px;color:#536879}
+#flash{position:fixed;inset:0;z-index:15;background:white;opacity:0;pointer-events:none}
+#flash.active{animation:flash .8s}
+@keyframes flash{0%{opacity:.9}100%{opacity:0}}
+
+/* Основные эффекты */
+body.split .core{border-radius:35%;transform:rotate(180deg) scale(1.35);filter:hue-rotate(70deg) brightness(1.5)}
+body.split .orbit{transform:rotate(180deg) scale(1.5)}
+body.warp .machine{animation:warp 1.8s}
+@keyframes warp{40%{transform:scale(2.4);filter:blur(5px)}75%{transform:scale(.4)}}
+body.chrome .core{
+background:linear-gradient(130deg,#fff,#687985,#f8ffff,#252e35,#d9e8ef,#4a5964,white);
+background-size:300% 300%;animation:chrome 1.5s linear infinite
+}
+@keyframes chrome{to{background-position:100% 50%}}
+body.glitch{animation:glitch .12s infinite}
+@keyframes glitch{25%{transform:translate(5px,-3px);filter:hue-rotate(90deg)}50%{transform:translate(-5px,3px);filter:invert(.3)}75%{transform:translate(3px,2px);filter:hue-rotate(-90deg)}}
+body.orbit .orbit.one{width:340px;height:45px;transform:rotate(720deg)}
+body.orbit .orbit.two{width:350px;height:150px;transform:rotate(-720deg)}
+body.orbit .orbit.three{width:290px;height:290px;transform:rotate(180deg)}
+body.nova .core{transform:scale(2);filter:brightness(2);box-shadow:0 0 70px white,0 0 180px #48aaff}
+body.rainbow{animation:rainbow 2s infinite}
+@keyframes rainbow{to{filter:hue-rotate(360deg)}}
+
+/* Окна */
+.popup{
+position:fixed;z-index:150;background:#e8e8e8;color:#111;
+width:min(310px,85vw);box-shadow:0 15px 60px #000b;
+border:1px solid white;text-align:left;font-family:Arial;
+animation:pop .25s ease-out
+}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.popup-head{background:linear-gradient(90deg,#0755a5,#2485d8);color:white;padding:9px 12px;font-size:13px;display:flex;justify-content:space-between}
+.popup-content{padding:18px;font-size:13px;line-height:1.5}
+.popup-content button{background:#ddd;color:#111;border:1px solid #888;padding:7px 22px;letter-spacing:0;margin-top:15px}
+.popup-close{cursor:pointer;font-weight:bold}
+.fake-bsod,.update{
+position:fixed;inset:0;z-index:180;display:flex;flex-direction:column;
+justify-content:center;align-items:center;padding:30px;text-align:center;font-family:Arial
+}
+.fake-bsod{background:#0756a9;color:white}
+.fake-bsod .sad{font-size:90px;font-weight:200}
+.fake-bsod p{max-width:500px;margin:12px 0;line-height:1.6}
+.fake-bsod button{border:1px solid #ffffff88;background:#ffffff20;margin-top:20px}
+.update{background:#0078d7;color:white}
+.spinner{width:55px;height:55px;border:3px solid #ffffff55;border-top-color:white;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:30px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.progress{width:min(280px,80vw);height:5px;background:#ffffff55;margin-top:25px}
+.progress-in{height:100%;background:white;width:0;transition:width .2s}
+.cat,.floater{position:fixed;z-index:100;pointer-events:none}
+.cat{left:-150px;bottom:10%;font-size:90px;white-space:nowrap;animation:catrun 4s linear forwards}
+@keyframes catrun{0%{left:-150px}100%{left:110%}}
+.floater{font-size:45px;animation:fly 3s ease-in-out forwards}
+@keyframes fly{0%{transform:translate(0,0) rotate(0) scale(.5);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(500deg) scale(1.5);opacity:0}}
+.matrix{position:fixed;inset:0;z-index:120;background:#001500;color:#00ff4c;font-family:monospace;font-size:15px;overflow:hidden;pointer-events:none}
+.matrix span{position:absolute;top:-100px;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(120vh)}}
+.confetti{position:fixed;z-index:140;top:-20px;width:9px;height:15px;animation:confetti 3s linear forwards;pointer-events:none}
+@keyframes confetti{to{transform:translateY(110vh) rotate(900deg)}}
+@media(max-height:650px){.machine{height:230px}.core{width:115px;height:115px}}
+</style>
+</head>
+<body>
+
+<canvas id="universe"></canvas>
+<canvas id="particles"></canvas>
+<div class="aurora"></div>
+<div id="flash"></div>
+
+<div class="interface">
+ <div class="topline">N.U.M. / LABORATORY</div>
+ <h1>THE UNNECESSARY MACHINE</h1>
+ <div class="subtitle">ADVANCED USELESS TECHNOLOGY</div>
+ <div class="machine">
+  <div class="orbit one"></div>
+  <div class="orbit two"></div>
+  <div class="orbit three"></div>
+  <div class="core"></div>
+ </div>
+ <div class="status" id="status">SYSTEM STANDBY</div>
+ <div class="message" id="message">Машина ожидает команду.</div>
+ <button id="activate">ЗАПУСТИТЬ</button>
+ <div class="counter">ACTIVATIONS: <span id="counter">000</span></div>
+</div>
+
+<script>
+const body=document.body;
+const button=document.getElementById("activate");
+const message=document.getElementById("message");
+const statusText=document.getElementById("status");
+const counterText=document.getElementById("counter");
+const flash=document.getElementById("flash");
+
+let count=0,busy=false;
+
+const effects=[
+ ["split","SPLIT","Материя решила разделиться.",1600],
+ ["warp","WARP","Пространство временно сломалось.",1800],
+ ["chrome","CHROME","Запущен протокол жидкого металла.",1800],
+ ["glitch","GLITCH","Реальность потеряла несколько кадров.",1000],
+ ["orbit","ORBIT","Орбитальная система вышла из-под контроля.",1800],
+ ["nova","NOVA","Энергетическое ядро перегружено.",1000],
+ ["rainbow","RAINBOW","Цвета больше не подчиняются законам физики.",1800]
+];
+
+function addPopup(title,text,icon="⚠️"){
+ const box=document.createElement("div");
+ box.className="popup";
+ box.style.left=Math.random()*65+"%";
+ box.style.top=Math.random()*65+"%";
+ box.innerHTML=`
+ <div class="popup-head"><span>${title}</span><span class="popup-close">✕</span></div>
+ <div class="popup-content"><span style="font-size:30px;float:left;margin-right:15px">${icon}</span><b>${text}</b><br><button>Понятно</button></div>`;
+ document.body.appendChild(box);
+ const remove=()=>box.remove();
+ box.querySelector("button").onclick=remove;
+ box.querySelector(".popup-close").onclick=remove;
+ setTimeout(remove,7000);
+}
+
+function catArmy(){
+ for(let i=0;i<18;i++){
+  const e=document.createElement("div");
+  e.textContent=["🐈","🐱","😼","🐈‍⬛"][Math.floor(Math.random()*4)];
+  e.style.cssText=`position:fixed;z-index:100;left:${Math.random()*100}vw;top:${Math.random()*100}vh;font-size:${30+Math.random()*50}px;pointer-events:none`;
+  document.body.appendChild(e);
+  e.animate([{transform:"translateY(0) rotate(0)"},{transform:`translateY(${Math.random()*500-250}px) rotate(720deg)`}],{duration:3000});
+  setTimeout(()=>e.remove(),3100);
+ }
+}
+
+function catRun(){
+ const e=document.createElement("div");
+ e.className="cat";e.textContent="🐈";
+ document.body.appendChild(e);
+ setTimeout(()=>e.remove(),4200);
+}
+
+function duckInvasion(){
+ for(let i=0;i<12;i++){
+  const e=document.createElement("div");
+  e.textContent="🦆";
+  e.style.cssText=`position:fixed;z-index:100;top:${Math.random()*90}vh;left:-80px;font-size:55px`;
+  document.body.appendChild(e);
+  e.animate([{left:"-80px"},{left:"110vw"}],{duration:2500+Math.random()*2500});
+  setTimeout(()=>e.remove(),5500);
+ }
+}
+
+function cheeseRain(){
+ for(let i=0;i<35;i++){
+  const e=document.createElement("div");
+  e.textContent=["🧀","🍕","🥐"][Math.floor(Math.random()*3)];
+  e.style.cssText=`position:fixed;z-index:100;top:-60px;left:${Math.random()*100}vw;font-size:35px`;
+  document.body.appendChild(e);
+  e.animate([{transform:"translateY(0) rotate(0)"},{transform:"translateY(110vh) rotate(800deg)"}],{duration:2500+Math.random()*3000});
+  setTimeout(()=>e.remove(),6000);
+ }
+}
+
+function alienInvasion(){
+ const e=document.createElement("div");
+ e.textContent="🛸";
+ e.style.cssText="position:fixed;z-index:100;top:15%;left:-150px;font-size:110px";
+ document.body.appendChild(e);
+ e.animate([{left:"-150px"},{left:"110vw"}],{duration:4500});
+ setTimeout(()=>e.remove(),4600);
+}
+
+function giantEye(){
+ const e=document.createElement("div");
+ e.textContent="👁️";
+ e.style.cssText="position:fixed;z-index:100;left:50%;top:50%;font-size:180px;transform:translate(-50%,-50%);filter:drop-shadow(0 0 30px cyan)";
+ document.body.appendChild(e);
+ e.animate([{transform:"translate(-50%,-50%) scale(0)"},{transform:"translate(-50%,-50%) scale(1.5)"},{transform:"translate(-50%,-50%) scale(1)"}],{duration:1000});
+ setTimeout(()=>e.remove(),3500);
+}
+
+function fishWorld(){
+ for(let i=0;i<10;i++){
+  const e=document.createElement("div");
+  e.textContent=["🐟","🐠","🐡"][Math.floor(Math.random()*3)];
+  e.style.cssText=`position:fixed;z-index:100;top:${Math.random()*90}vh;left:-80px;font-size:50px`;
+  document.body.appendChild(e);
+  e.animate([{left:"-80px"},{left:"110vw"}],{duration:5000+Math.random()*3000});
+  setTimeout(()=>e.remove(),8500);
+ }
+}
+
+function discoMode(){
+ document.body.animate([{filter:"hue-rotate(0deg)"},{filter:"hue-rotate(360deg)"},{filter:"hue-rotate(0deg)"}],{duration:2500,iterations:2});
+}
+
+function spinWorld(){
+ document.body.animate([{transform:"rotate(0deg)"},{transform:"rotate(360deg)"}],{duration:1500});
+}
+
+function giantText(){
+ const e=document.createElement("div");
+ e.textContent=["ЧТО?","ОШИБКА 404","КОТ?","ЗАЧЕМ","НЕ НАЖИМАЙ","ПРИВЕТ"][Math.floor(Math.random()*6)];
+ e.style.cssText="position:fixed;z-index:160;top:50%;left:50%;transform:translate(-50%,-50%);font-size:clamp(50px,15vw,120px);font-weight:900;color:white;text-shadow:0 0 30px cyan;white-space:nowrap;pointer-events:none";
+ document.body.appendChild(e);
+ e.animate([{transform:"translate(-50%,-50%) scale(0) rotate(-30deg)"},{transform:"translate(-50%,-50%) scale(1.2) rotate(5deg)"},{transform:"translate(-50%,-50%) scale(1)"}],{duration:700});
+ setTimeout(()=>e.remove(),2500);
+}
+
+function windowsPopup(){
+ addPopup("Microsoft Windows","Обнаружено слишком много бесполезности в системе.","⚠️");
+}
+
+function popupStorm(){
+ for(let i=0;i<7;i++){
+  setTimeout(()=>addPopup("Очень важное уведомление","Мы сами не уверены, что происходит.","🤨"),i*180);
+ }
+}
+
+function bsodEvent(){
+ const screen=document.createElement("div");
+ screen.className="fake-bsod";
+ screen.innerHTML=`<div class="sad">:(</div><h2>Ваш компьютер столкнулся с проблемой</h2><p>Мы собираем данные об ошибке. Причина: компьютер обнаружил слишком много бесполезности.</p><p>Код остановки: USELESS_MACHINE_EXCEPTION</p><button>Перезагрузить симуляцию</button>`;
+ document.body.appendChild(screen);
+ screen.querySelector("button").onclick=()=>screen.remove();
+ setTimeout(()=>screen.remove(),5500);
+}
+
+function updateEvent(){
+ const screen=document.createElement("div");
+ screen.className="update";
+ screen.innerHTML=`<div class="spinner"></div><h2>Установка обновлений</h2><p style="margin-top:15px">Не выключайте машину.</p><h1 id="percent" style="color:white;margin-top:25px">0%</h1><div class="progress"><div class="progress-in"></div></div><p style="margin-top:20px;font-size:12px">Обновление совершенно бесполезных функций</p>`;
+ document.body.appendChild(screen);
+ let n=0;
+ const timer=setInterval(()=>{
+  n+=Math.ceil(Math.random()*8);
+  if(n>=100)n=100;
+  screen.querySelector("#percent").textContent=n+"%";
+  screen.querySelector(".progress-in").style.width=n+"%";
+  if(n>=100){clearInterval(timer);setTimeout(()=>screen.remove(),700)}
+ },180);
+}
+
+function emojiEvent(){
+ const emojis=["🐸","🍕","🦆","👽","🧀","🐟","🛸","💩","🐈","🍌","🗿","💀"];
+ for(let i=0;i<20;i++){
+  const e=document.createElement("div");
+  e.className="floater";
+  e.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+  e.style.left=Math.random()*90+"vw";
+  e.style.top=Math.random()*80+"vh";
+  e.style.setProperty("--dx",(Math.random()*500-250)+"px");
+  e.style.setProperty("--dy",(Math.random()*500-250)+"px");
+  document.body.appendChild(e);
+  setTimeout(()=>e.remove(),3200);
+ }
+}
+
+function confettiEvent(){
+ for(let i=0;i<100;i++){
+  const e=document.createElement("div");
+  e.className="confetti";
+  e.style.left=Math.random()*100+"vw";
+  e.style.background=`hsl(${Math.random()*360},90%,65%)`;
+  e.style.animationDelay=Math.random()+"s";
+  document.body.appendChild(e);
+  setTimeout(()=>e.remove(),4000);
+ }
+}
+
+function matrixEvent(){
+ const e=document.createElement("div");
+ e.className="matrix";
+ for(let i=0;i<35;i++){
+  const col=document.createElement("span");
+  col.style.left=Math.random()*100+"%";
+  col.style.animationDuration=(1+Math.random()*3)+"s";
+  col.style.animationDelay=Math.random()*2+"s";
+  col.textContent=("010101猫ERROR").repeat(10);
+  e.appendChild(col);
+ }
+ document.body.appendChild(e);
+ setTimeout(()=>e.remove(),3500);
+}
+
+function emojiVortex(){
+ const list=["💀","🐸","🍕","🛸","🧀","🗿","🐟","👽","🦆"];
+ for(let i=0;i<35;i++){
+  const e=document.createElement("div");
+  e.className="floater";
+  e.textContent=list[Math.floor(Math.random()*list.length)];
+  e.style.left="50%";e.style.top="50%";
+  const a=i/35*Math.PI*2;
+  e.style.setProperty("--dx",Math.cos(a)*innerWidth+"px");
+  e.style.setProperty("--dy",Math.sin(a)*innerHeight+"px");
+  document.body.appendChild(e);
+  setTimeout(()=>e.remove(),3200);
+ }
+}
+
+function fakeLoading(){
+ const e=document.createElement("div");
+ e.style.cssText="position:fixed;z-index:190;inset:0;background:#050505;display:flex;align-items:center;justify-content:center;flex-direction:column;color:white;font:18px Arial";
+ e.innerHTML=`<div style="font-size:50px">⚙️</div><p>Загрузка смысла...</p><h1 id="n" style="color:white">0%</h1><p style="font-size:12px">Смысл не найден. Продолжаем поиск.</p>`;
+ document.body.appendChild(e);
+ let n=0;
+ const t=setInterval(()=>{
+  n+=Math.random()*20;
+  if(n>=100)n=100;
+  e.querySelector("#n").textContent=Math.floor(n)+"%";
+  if(n>=100){clearInterval(t);e.querySelector("p").textContent="Смысл не найден.";setTimeout(()=>e.remove(),1200)}
+ },250);
+}
+
+function randomAlert(){
+ addPopup("Системное сообщение","Вы только что ничего не сделали. Поздравляем!","🎉");
+}
+
+const chaosEvents=[
+ catArmy,catRun,duckInvasion,cheeseRain,alienInvasion,
+ giantEye,fishWorld,discoMode,spinWorld,giantText,
+ windowsPopup,popupStorm,bsodEvent,updateEvent,
+ emojiEvent,confettiEvent,matrixEvent,emojiVortex,
+ fakeLoading,randomAlert
+];
+
+function launchChaos(){
+ const amount=2+Math.floor(Math.random()*5);
+ for(let i=0;i<amount;i++){
+  setTimeout(()=>{
+   const event=chaosEvents[Math.floor(Math.random()*chaosEvents.length)];
+   event();
+  },Math.random()*1800);
+ }
+}
+
+function explosion(amount){
+ for(let i=0;i<amount;i++){
+  const a=Math.random()*Math.PI*2,s=Math.random()*7+1;
+  particles.push({x:innerWidth/2,y:innerHeight/2,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,size:Math.random()*3+1});
+ }
+}
+
+function sound(){
+ try{
+  const audio=new AudioContext();
+  const osc=audio.createOscillator(),gain=audio.createGain();
+  osc.connect(gain);gain.connect(audio.destination);
+  osc.type="sawtooth";
+  osc.frequency.setValueAtTime(130,audio.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(500,audio.currentTime+.35);
+  gain.gain.setValueAtTime(.06,audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.4);
+  osc.start();osc.stop(audio.currentTime+.4);
+  setTimeout(()=>audio.close(),600);
+ }catch(e){}
+}
+
+button.addEventListener("click",()=>{
+ count++;
+ counterText.textContent=String(count).padStart(3,"0");
+ const e=effects[Math.floor(Math.random()*effects.length)];
+ body.className="";
+ body.classList.add(e[0]);
+ statusText.textContent="EXECUTING: "+e[1];
+ message.textContent=e[2];
+ button.textContent="ХАОС ЗАПУЩЕН";
+ if(e[0]==="nova"||e[0]==="warp"){
+  flash.classList.remove("active");void flash.offsetWidth;flash.classList.add("active");
+ }
+ explosion(e[0]==="nova"?130:55);
+ sound();
+ launchChaos();
+ setTimeout(()=>{
+  body.className="";
+  statusText.textContent="SYSTEM STANDBY";
+  message.textContent="Операция завершена. Наверное.";
+  button.textContent="ЗАПУСТИТЬ ЕЩЁ РАЗ";
+ },2200);
+});
+
+/* Фоновые звёзды и частицы */
+const bg=document.getElementById("universe");
+const bgctx=bg.getContext("2d");
+const pc=document.getElementById("particles");
+const ctx=pc.getContext("2d");
+let stars=[],particles=[];
+
+function resize(){
+ const dpr=Math.min(devicePixelRatio||1,2);
+ [bg,pc].forEach(c=>{
+  c.width=innerWidth*dpr;c.height=innerHeight*dpr;
+  c.style.width=innerWidth+"px";c.style.height=innerHeight+"px";
+  c.getContext("2d").setTransform(dpr,0,0,dpr,0,0);
+ });
+ stars=Array.from({length:150},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,size:Math.random()*1.7,speed:Math.random()*.5+.1}));
+}
+window.addEventListener("resize",resize);resize();
+
+function drawStars(){
+ bgctx.clearRect(0,0,innerWidth,innerHeight);
+ stars.forEach(s=>{
+  s.y+=s.speed;
+  if(s.y>innerHeight){s.y=0;s.x=Math.random()*innerWidth}
+  bgctx.fillStyle="rgba(190,220,255,.7)";
+  bgctx.beginPath();bgctx.arc(s.x,s.y,s.size,0,Math.PI*2);bgctx.fill();
+ });
+ requestAnimationFrame(drawStars);
+}
+drawStars();
+
+function drawParticles(){
+ ctx.clearRect(0,0,innerWidth,innerHeight);
+ particles=particles.filter(p=>p.life>0);
+ particles.forEach(p=>{
+  p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy*=.985;p.life-=.012;
+  ctx.beginPath();ctx.arc(p.x,p.y,p.size*p.life,0,Math.PI*2);
+  ctx.fillStyle=`rgba(120,200,255,${p.life})`;
+  ctx.shadowBlur=15;ctx.shadowColor="#75caff";ctx.fill();
+ });
+ requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+/* Случайные события сами по себе */
+setInterval(()=>{
+ if(Math.random()<.18){
+  const event=chaosEvents[Math.floor(Math.random()*chaosEvents.length)];
+  event();
+ }
+},5000);
+</script>
+</body>
+</html>
