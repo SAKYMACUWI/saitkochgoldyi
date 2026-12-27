@@ -1,0 +1,482 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A LITTLE NEW YEAR MAGIC</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;overflow-x:hidden;
+ background:radial-gradient(ellipse at 50% 35%,#30204e,#100d20 65%,#05050c);
+ color:white;font-family:Arial,sans-serif;
+ display:flex;justify-content:center;align-items:center;
+ padding:25px 0;
+}
+canvas{position:fixed;inset:0;pointer-events:none}
+#snow{z-index:1}
+#fx{z-index:5}
+.glow{
+ position:fixed;width:350px;height:350px;
+ background:#a879ff;filter:blur(130px);
+ opacity:.2;border-radius:50%;
+ animation:pulse 5s infinite alternate;
+ pointer-events:none;
+}
+@keyframes pulse{to{transform:scale(1.5);opacity:.35}}
+.container{
+ z-index:2;position:relative;
+ width:min(91%,440px);padding:30px 24px;
+ text-align:center;border:1px solid #ffffff25;
+ border-radius:28px;background:#ffffff0b;
+ backdrop-filter:blur(15px);
+ box-shadow:0 0 70px #a77bff18;
+ animation:appear 1.5s ease;
+}
+@keyframes appear{
+ from{opacity:0;transform:translateY(35px) scale(.94)}
+ to{opacity:1;transform:none}
+}
+.tag{font-size:10px;letter-spacing:5px;color:#c5a5ff}
+h1{
+ font-size:clamp(38px,11vw,55px);
+ margin:23px 0 10px;
+ background:linear-gradient(120deg,#fff,#d5baff,#fff);
+ -webkit-background-clip:text;color:transparent;
+ text-shadow:0 0 35px #c19aff30;
+}
+.subtitle{font-size:11px;letter-spacing:3px;color:#b9adc9}
+.tree{
+ position:relative;font-size:100px;margin:20px auto;
+ width:140px;height:135px;
+ animation:tree 3s ease-in-out infinite;
+ filter:drop-shadow(0 0 22px #b58aff66);
+}
+@keyframes tree{
+ 0%,100%{transform:translateY(0) rotate(-2deg)}
+ 50%{transform:translateY(-9px) rotate(2deg)}
+}
+.tree:after{
+ content:"✦";position:absolute;top:-9px;left:58px;
+ color:#fff1b7;font-size:25px;
+ animation:twinkle 1s infinite alternate;
+}
+@keyframes twinkle{to{opacity:.3;transform:scale(.6)}}
+button{
+ border:1px solid #d3b5ff99;
+ background:linear-gradient(120deg,#8c5acb55,#ffffff12);
+ color:white;padding:16px 25px;border-radius:50px;
+ letter-spacing:2px;font-size:11px;cursor:pointer;
+ transition:.3s;
+}
+button:hover{box-shadow:0 0 30px #b58aff77;transform:scale(1.04)}
+button:active{transform:scale(.94)}
+#message{
+ display:none;opacity:0;transform:translateY(25px);
+ transition:1s;margin-top:20px;
+}
+#message.show{display:block;opacity:1;transform:none}
+#message h2{color:#e1caff;font-size:24px}
+#message p{font-size:14px;line-height:1.9;color:#e3dced}
+.footer{margin-top:27px;font-size:9px;letter-spacing:4px;color:#9184a7}
+.lights{
+ display:flex;justify-content:center;gap:16px;
+ margin:18px 0;
+}
+.bulb{
+ width:9px;height:9px;border-radius:50%;
+ animation:bulb 1s infinite alternate;
+}
+.bulb:nth-child(3n){background:#ffcb77;box-shadow:0 0 15px #ffcb77}
+.bulb:nth-child(3n+1){background:#bd9aff;box-shadow:0 0 15px #bd9aff;animation-delay:.3s}
+.bulb:nth-child(3n+2){background:#8be6ff;box-shadow:0 0 15px #8be6ff;animation-delay:.6s}
+@keyframes bulb{to{opacity:.25;transform:scale(.65)}}
+.gift{
+ position:fixed;z-index:4;font-size:35px;
+ pointer-events:none;animation:giftfall linear forwards;
+}
+@keyframes giftfall{
+ 0%{transform:translateY(-60px) rotate(0)}
+ 100%{transform:translateY(110vh) rotate(600deg)}
+}
+.star{
+ position:fixed;z-index:4;pointer-events:none;
+ animation:starfly 2s ease-out forwards;
+}
+@keyframes starfly{
+ 0%{opacity:1;transform:translate(0,0) scale(.5)}
+ 100%{opacity:0;transform:translate(var(--x),var(--y)) scale(2)}
+}
+#countdown{
+ font-size:10px;color:#a99bbd;
+ letter-spacing:2px;margin-top:17px;
+}
+.music-label{
+ display:none;font-size:10px;color:#cbb6ed;
+ letter-spacing:2px;margin-top:16px;
+}
+.music-label.show{display:block}
+.music-note{display:inline-block;animation:note 1s infinite alternate}
+@keyframes note{to{transform:translateY(-4px);opacity:.5}}
+</style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+<canvas id="fx"></canvas>
+<div class="glow"></div>
+
+<main class="container">
+ <div class="tag">SPECIAL NEW YEAR EDITION</div>
+
+ <h1>С Новым<br>годом!</h1>
+ <div class="subtitle">МАЛЕНЬКОЕ ЧУДО ДЛЯ ТЕБЯ</div>
+
+ <div class="lights">
+  <i class="bulb"></i><i class="bulb"></i><i class="bulb"></i>
+  <i class="bulb"></i><i class="bulb"></i><i class="bulb"></i>
+  <i class="bulb"></i><i class="bulb"></i>
+ </div>
+
+ <div class="tree">🎄</div>
+
+ <button id="open">ЗАПУСТИТЬ МАГИЮ ✦</button>
+
+ <div class="music-label" id="musicLabel">
+  <span class="music-note">♫</span> JINGLE BELLS PLAYING
+ </div>
+
+ <section id="message">
+  <h2>Пусть сбудется хорошее ✨</h2>
+  <p>
+   Пусть новый год принесёт побольше радостных моментов,
+   приятных неожиданностей и новых возможностей.
+   <br><br>
+   Желаю здоровья, душевного тепла, исполнения желаний
+   и людей рядом, с которыми хочется улыбаться.
+   <br><br>
+   Пусть впереди будет много хорошего.
+   Пусть каждый день приносит что-нибудь прекрасное!
+  </p>
+  <div style="font-size:30px">🎁 ❄️ ✨</div>
+ </section>
+
+ <div id="countdown">WISHING YOU A MAGICAL YEAR</div>
+ <div class="footer">MADE WITH A LITTLE MAGIC</div>
+</main>
+
+<script>
+const snow=document.getElementById("snow");
+const sc=snow.getContext("2d");
+const fx=document.getElementById("fx");
+const fc=fx.getContext("2d");
+
+let flakes=[],particles=[],confetti=[];
+let started=false;
+
+// SNOW
+function resize(){
+ snow.width=fx.width=innerWidth;
+ snow.height=fx.height=innerHeight;
+ flakes=Array.from({length:130},()=>({
+  x:Math.random()*innerWidth,
+  y:Math.random()*innerHeight,
+  r:Math.random()*2.5+.5,
+  s:Math.random()*1.5+.4,
+  d:Math.random()*1-.5
+ }));
+}
+resize();
+addEventListener("resize",resize);
+
+function drawSnow(){
+ sc.clearRect(0,0,snow.width,snow.height);
+ flakes.forEach(f=>{
+  sc.fillStyle="rgba(255,255,255,.75)";
+  sc.beginPath();
+  sc.arc(f.x,f.y,f.r,0,Math.PI*2);
+  sc.fill();
+  f.y+=f.s;
+  f.x+=f.d;
+  if(f.y>innerHeight){f.y=-5;f.x=Math.random()*innerWidth}
+  if(f.x<0)f.x=innerWidth;
+  if(f.x>innerWidth)f.x=0;
+ });
+ requestAnimationFrame(drawSnow);
+}
+drawSnow();
+
+// JINGLE BELLS MUSIC
+let audioCtx=null;
+let musicTimer=null;
+let musicStep=0;
+
+const melody=[
+ [659,300,40],[659,300,40],[659,600,80],
+ [659,300,40],[659,300,40],[659,600,80],
+ [659,300,40],[784,300,40],[523,300,40],
+ [587,300,40],[659,700,100],
+
+ [698,300,40],[698,300,40],[698,300,40],
+ [698,300,40],[698,300,40],[659,300,40],
+ [659,300,40],[659,600,80],
+
+ [659,300,40],[587,300,40],[587,300,40],
+ [659,300,40],[587,600,80],[784,700,250]
+];
+
+function playBell(freq,durationMs,volume=0.12){
+ const duration=durationMs/1000;
+
+ const osc=audioCtx.createOscillator();
+ const gain=audioCtx.createGain();
+
+ osc.type="sine";
+ osc.frequency.value=freq;
+
+ gain.gain.setValueAtTime(0.0001,audioCtx.currentTime);
+ gain.gain.exponentialRampToValueAtTime(
+  volume,audioCtx.currentTime+0.015
+ );
+ gain.gain.exponentialRampToValueAtTime(
+  0.0001,audioCtx.currentTime+duration
+ );
+
+ osc.connect(gain);
+ gain.connect(audioCtx.destination);
+
+ osc.start();
+ osc.stop(audioCtx.currentTime+duration+0.03);
+
+ const bell=audioCtx.createOscillator();
+ const bellGain=audioCtx.createGain();
+
+ bell.type="sine";
+ bell.frequency.value=freq*2.756;
+
+ bellGain.gain.setValueAtTime(0.0001,audioCtx.currentTime);
+ bellGain.gain.exponentialRampToValueAtTime(
+  volume*0.16,audioCtx.currentTime+0.01
+ );
+ bellGain.gain.exponentialRampToValueAtTime(
+  0.0001,audioCtx.currentTime+duration*0.7
+ );
+
+ bell.connect(bellGain);
+ bellGain.connect(audioCtx.destination);
+
+ bell.start();
+ bell.stop(audioCtx.currentTime+duration);
+}
+
+function playNextNote(){
+ if(!started||!audioCtx)return;
+
+ const [freq,duration,gap]=melody[musicStep];
+
+ playBell(freq,duration);
+
+ musicStep=(musicStep+1)%melody.length;
+
+ musicTimer=setTimeout(
+  playNextNote,
+  duration+gap
+ );
+}
+
+async function startNewYearMusic(){
+ if(musicTimer)clearTimeout(musicTimer);
+
+ audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ await audioCtx.resume();
+
+ musicStep=0;
+ playNextNote();
+}
+
+// FIREWORKS
+function firework(x,y){
+ let colors=["#ffb8ed","#bda0ff","#a3eaff","#ffe8a6","#ffffff"];
+
+ for(let i=0;i<75;i++){
+  let a=Math.PI*2*i/75;
+  let speed=2+Math.random()*5;
+
+  particles.push({
+   x,y,
+   vx:Math.cos(a)*speed,
+   vy:Math.sin(a)*speed,
+   life:1,
+   color:colors[Math.floor(Math.random()*colors.length)],
+   size:1+Math.random()*2.5
+  });
+ }
+}
+
+// CONFETTI
+function confettiBurst(){
+ let colors=["#e5baff","#fff1a8","#a6eaff","#ffb5d7","#ffffff"];
+
+ for(let i=0;i<220;i++){
+  confetti.push({
+   x:innerWidth/2,
+   y:innerHeight*.45,
+   vx:(Math.random()-.5)*14,
+   vy:-Math.random()*13-2,
+   rot:Math.random()*6,
+   spin:(Math.random()-.5)*.2,
+   size:4+Math.random()*7,
+   color:colors[Math.floor(Math.random()*colors.length)],
+   life:1
+  });
+ }
+}
+
+// PARTICLE ANIMATION
+function animateFX(){
+ fc.clearRect(0,0,fx.width,fx.height);
+
+ particles.forEach(p=>{
+  p.x+=p.vx;
+  p.y+=p.vy;
+  p.vx*=.985;
+  p.vy*=.985;
+  p.vy+=.035;
+  p.life-=.012;
+
+  fc.globalAlpha=Math.max(0,p.life);
+  fc.fillStyle=p.color;
+  fc.beginPath();
+  fc.arc(p.x,p.y,p.size,0,Math.PI*2);
+  fc.fill();
+ });
+ particles=particles.filter(p=>p.life>0);
+
+ confetti.forEach(p=>{
+  p.x+=p.vx;
+  p.y+=p.vy;
+  p.vy+=.13;
+  p.vx*=.99;
+  p.rot+=p.spin;
+  p.life-=.003;
+
+  fc.save();
+  fc.translate(p.x,p.y);
+  fc.rotate(p.rot);
+  fc.globalAlpha=Math.max(0,p.life);
+  fc.fillStyle=p.color;
+  fc.fillRect(-p.size/2,-p.size/2,p.size,p.size*.55);
+  fc.restore();
+ });
+ confetti=confetti.filter(p=>p.life>0);
+
+ fc.globalAlpha=1;
+ requestAnimationFrame(animateFX);
+}
+animateFX();
+
+// STARS
+function starExplosion(){
+ for(let i=0;i<45;i++){
+  let s=document.createElement("div");
+  s.className="star";
+  s.textContent=["✦","✨","❄","✧","★"][Math.floor(Math.random()*5)];
+  s.style.left=(40+Math.random()*20)+"vw";
+  s.style.top=(35+Math.random()*35)+"vh";
+  s.style.fontSize=(12+Math.random()*25)+"px";
+  s.style.setProperty("--x",(Math.random()-.5)*400+"px");
+  s.style.setProperty("--y",(Math.random()-.5)*400+"px");
+
+  document.body.appendChild(s);
+  setTimeout(()=>s.remove(),2200);
+ }
+}
+
+// GIFT RAIN
+function giftRain(){
+ let gifts=["🎁","🎄","⭐","🔔","❄️","🎀"];
+
+ for(let i=0;i<16;i++){
+  setTimeout(()=>{
+   let g=document.createElement("div");
+   g.className="gift";
+   g.textContent=gifts[Math.floor(Math.random()*gifts.length)];
+   g.style.left=Math.random()*95+"vw";
+   g.style.animationDuration=(4+Math.random()*5)+"s";
+
+   document.body.appendChild(g);
+   setTimeout(()=>g.remove(),9500);
+  },i*180);
+ }
+}
+
+function randomFireworks(){
+ if(!started)return;
+
+ firework(
+  innerWidth*(.12+Math.random()*.76),
+  innerHeight*(.12+Math.random()*.48)
+ );
+}
+
+// MAIN BUTTON
+document.getElementById("open").onclick=async()=>{
+ if(started)return;
+ started=true;
+
+ // MUSIC
+ await startNewYearMusic();
+ document.getElementById("musicLabel").classList.add("show");
+
+ // MESSAGE
+ const msg=document.getElementById("message");
+ msg.style.display="block";
+ requestAnimationFrame(()=>msg.classList.add("show"));
+
+ document.getElementById("open").textContent="С ПРАЗДНИКОМ! ✨";
+ document.getElementById("countdown").textContent="LET THE MAGIC BEGIN";
+
+ // FIRST EXPLOSION
+ confettiBurst();
+ starExplosion();
+ giftRain();
+
+ // FIREWORK SHOW
+ for(let i=0;i<7;i++){
+  setTimeout(randomFireworks,i*500);
+ }
+
+ // CONTINUOUS FIREWORKS
+ setInterval(()=>{
+  if(Math.random()<.8)randomFireworks();
+ },1700);
+
+ // RANDOM GIFT RAIN
+ setInterval(()=>{
+  if(Math.random()<.55)giftRain();
+ },11000);
+
+ // CONFETTI WAVES
+ setInterval(()=>{
+  if(Math.random()<.7)confettiBurst();
+ },9000);
+
+ // EXTRA STARS
+ setInterval(()=>{
+  if(Math.random()<.6)starExplosion();
+ },7000);
+};
+
+// OCCASIONAL FIREWORKS BEFORE BUTTON
+setInterval(()=>{
+ if(!started && Math.random()<.22){
+  firework(
+   innerWidth*(.15+Math.random()*.7),
+   innerHeight*(.12+Math.random()*.35)
+  );
+ }
+},3000);
+</script>
+</body>
+</html>
