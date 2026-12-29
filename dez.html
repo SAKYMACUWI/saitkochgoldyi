@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>system</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #000; color: #fff;
+    font-family: 'Courier New', 'Consolas', monospace;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .scene {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 16px;
+    opacity: 1;
+    transition: opacity 0.14s linear;
+  }
+  .scene.fade { opacity: 0; }
+  .scene.hidden { display: none !important; }
+
+  /* Start */
+  #start { background: #000; }
+  .start-box { max-width: 620px; text-align: left; }
+  .start-box .line { font-size: clamp(14px, 2vw, 18px); margin-bottom: 6px; }
+  .red { color: #ff4444; }
+  .green { color: #44ff44; }
+  .mt { margin-top: 22px; }
+  .secret-btn {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 12px 24px;
+    background: #8b0000;
+    color: #fff;
+    border: 1px solid #ff4444;
+    font-family: inherit;
+    font-size: clamp(13px, 2vw, 17px);
+    cursor: pointer;
+    letter-spacing: 1px;
+  }
+  .secret-btn:hover, .secret-btn:active { background: #a80000; }
+  .hint { color: #888; font-size: 13px; margin-top: 12px; }
+
+  /* Boot */
+  #scene-boot { background: #000; }
+  .boot-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    max-width: 92%;
+  }
+  .boot-text {
+    color: #ff2222;
+    font-size: clamp(11px, 1.6vw, 15px);
+    line-height: 1.3;
+    white-space: pre;
+    text-align: left;
+    text-shadow: 0 0 6px #ff0000;
+  }
+  .eye-wrap {
+    margin-top: 18px;
+    align-self: center;
+    text-align: center;
+  }
+  .eye-art {
+    color: #fff;
+    font-size: clamp(10px, 1.4vw, 15px);
+    line-height: 1.1;
+    white-space: pre;
+    text-align: left;
+    display: inline-block;
+    text-shadow: 0 0 8px #fff;
+  }
+  .noticed {
+    margin-top: 10px;
+    font-size: clamp(16px, 3vw, 28px);
+    letter-spacing: clamp(3px, 0.7vw, 8px);
+    color: #fff;
+    animation: noticedPulse 0.45s infinite alternate;
+  }
+  @keyframes noticedPulse {
+    from { opacity: 1; }
+    to { opacity: 0.4; }
+  }
+
+  /* Red screen */
+  #scene-red {
+    background: #9e0000;
+    animation: redPulse 0.9s infinite;
+  }
+  @keyframes redPulse {
+    0%, 100% { background: #910000; }
+    50% { background: #ad0000; }
+  }
+  .death-art {
+    color: #e8e8e8;
+    line-height: 0.82;
+    letter-spacing: 0.08em;
+    white-space: pre;
+    text-align: left;
+    display: inline-block;
+    font-weight: bold;
+    text-shadow:
+      1px 1px 0 #3a0000,
+      -1px -1px 0 #3a0000,
+      0 0 8px rgba(255,60,60,0.7);
+    animation: deathShake 0.11s infinite;
+  }
+  @keyframes deathShake {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-1px, 1px); }
+    50% { transform: translate(1px, -1px); }
+    75% { transform: translate(-1px, -1px); }
+    100% { transform: translate(0, 0); }
+  }
+
+  /* Blue screen */
+  #scene-blue { background: #0000aa; }
+  .bsod {
+    width: 100%;
+    max-width: 820px;
+    color: #fff;
+    font-size: clamp(12px, 1.5vw, 16px);
+    line-height: 1.5;
+  }
+  .bsod-header {
+    display: inline-block;
+    background: #fff;
+    color: #0000aa;
+    padding: 3px 10px;
+    font-weight: bold;
+    margin-bottom: 14px;
+  }
+  .bsod-text { margin-bottom: 16px; white-space: pre-wrap; }
+  .bsod-input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .bsod-input-row label { white-space: nowrap; }
+  .bsod-input-row input {
+    width: 220px;
+    padding: 5px 8px;
+    font-family: inherit;
+    font-size: 16px;
+    border: none;
+    outline: none;
+    background: #fff;
+    color: #000;
+  }
+  .bsod-input-row button {
+    padding: 5px 14px;
+    font-family: inherit;
+    font-size: 15px;
+    background: #0000aa;
+    color: #fff;
+    border: 1px solid #fff;
+    cursor: pointer;
+  }
+  .bsod-input-row button:hover { background: #0000cc; }
+
+  /* Win notif */
+  .win-notif {
+    position: fixed;
+    bottom: 20px; right: 20px;
+    width: 340px;
+    max-width: calc(100vw - 40px);
+    background: #202020;
+    color: #fff;
+    border: 1px solid #444;
+    border-radius: 3px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.85);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 13px;
+    z-index: 1000;
+    overflow: hidden;
+    animation: notifIn 0.2s ease-out;
+  }
+  @keyframes notifIn {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .win-notif-title {
+    background: #2a2a2a;
+    padding: 8px 12px;
+    font-weight: bold;
+    font-size: 13px;
+    border-bottom: 1px solid #444;
+  }
+  .win-notif-content {
+    padding: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .win-notif-icon {
+    font-size: 20px;
+    color: #ffcc00;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+  .win-notif-actions {
+    padding: 8px 12px;
+    text-align: right;
+    border-top: 1px solid #444;
+  }
+  .win-notif-actions button {
+    background: #0078d7;
+    color: #fff;
+    border: none;
+    padding: 5px 16px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+  }
+  .win-notif-actions button:hover { background: #1084e0; }
+  .win-notif.hidden { display: none !important; }
+
+  /* Red alert */
+  .red-alert {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: #c00000;
+    color: #fff;
+    padding: 20px 34px;
+    font-size: clamp(14px, 2.2vw, 20px);
+    border: 2px solid #fff;
+    text-align: center;
+    z-index: 2000;
+    box-shadow: 0 0 40px #ff0000;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    animation: alertShake 0.08s infinite;
+  }
+  @keyframes alertShake {
+    0% { transform: translate(-50%, -50%) translate(0, 0); }
+    25% { transform: translate(-50%, -50%) translate(-2px, 2px); }
+    50% { transform: translate(-50%, -50%) translate(2px, -2px); }
+    75% { transform: translate(-50%, -50%) translate(-2px, -2px); }
+    100% { transform: translate(-50%, -50%) translate(0, 0); }
+  }
+  .red-alert.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- Start -->
+<div id="start" class="scene">
+  <div class="start-box">
+    <div class="line"><span class="red">[system]</span> Initializing heart.PROTOCOL_v2.0 ...</div>
+    <div class="line"><span class="green">[status]</span> READY</div>
+    <div class="line mt">&gt; Секретное сообщение для тебя, открой его</div>
+    <button id="start-btn" class="secret-btn">СЕКРЕТНОЕ СООБЩЕНИЕ</button>
+    <div class="hint">(или просто нажми в любом месте)</div>
+  </div>
+</div>
+
+<!-- Boot -->
+<div id="scene-boot" class="scene hidden">
+  <div class="boot-wrap">
+    <pre class="boot-text">Booting windows ...
+Boot error: 0x03527737
+Boot error: 0x0266712
+Boot error: 0x02897593
+Boot error: 0x01447812
+Boot error: 0x0150974
+Boot error: 0x01873700
+Boot error: 0x0700882
+Boot error: 0x01803618
+Memory section at address 0x0424* is locked!
+Service UXCryptor started.
+* windows blocked!</pre>
+    <div class="eye-wrap">
+      <pre class="eye-art">      .-""""-.
+    .'  .--.  '.
+   /  .'    '.  \
+  |  (  o  o  )  |
+   \  '.    .'  /
+    '.  '--'  .'
+      '-....-'</pre>
+      <div class="noticed">ВАС ЗАМЕТИЛИ</div>
+    </div>
+  </div>
+</div>
+
+<!-- Red -->
+<div id="scene-red" class="scene hidden">
+  <pre id="death-art" class="death-art">                   ::::::::::::::
+                :::::::::::::::::::::
+              :::::::::::::::::::::::::
+            ::::::::::::        :::::::::
+           :::::::::                 :::::::
+          ::::::::                     ::::::::            000\
+          ::::::::                      ::::::::         00000\
+         ::::::::                        ::::::::      00000000\
+         ::::::::                         ::::::::     00000000
+         ::::::::                          ::::::::     0000000
+         ::::::::                           :::::::::    D000000
+          ::::::::                           ::::::::     D00000
+          :::::::::                           ::::::::     D0000
+           :::::::::                           ::::::::     D000
+            ::::::::::                           ::::::::    D00
+             :::::::::::::                       :::::::::    D00
+              :::::::::::::::::::::::::::::::::::::::::::       D0
+              ::::::::::::::::::::::::::::::::::::::::::::      D00
+             ::::::::::::::::::::::::::::::::::::::::::::::      00
+             :::::::::::::::::::::::::::::::::::::::::::::///     0
+            ::::::::::::::::::::::::::::::::::::::::::::///#
+            ::::::::::::::::::::::::::::::::::::::::::///  #
+           :::::::::::::::::::::::::::::::::::::::::://   #
+           :::::::::::::::::::::::::::::::::::::::://     #
+          :::::::::::::::::::::::::::::::::::::::://      #
+</pre>
+</div>
+
+<!-- Blue -->
+<div id="scene-blue" class="scene hidden">
+  <div class="bsod">
+    <div class="bsod-header">Ваши файлы зашифрованы!</div>
+    <div class="bsod-text">В результате масштабной хакерской атаки все данные зашифрованы.
+Восстановление невозможно без специального ключа.
+Любые действия, связанные с попыткой обмануть систему,
+приведут к безвозвратной потере данных.
+Для получения ключа введите код разблокировки.</div>
+    <div class="bsod-input-row">
+      <label>Введите код разблокировки:</label>
+      <input type="password" id="code-input" autocomplete="off" spellcheck="false">
+      <button id="enter-btn">Enter [Ввод]</button>
+    </div>
+  </div>
+</div>
+
+<!-- Win notif -->
+<div id="win-notif" class="win-notif hidden">
+  <div class="win-notif-title">Системное уведомление</div>
+  <div class="win-notif-content">
+    <div class="win-notif-icon">!</div>
+    <div>Критическая ошибка. Данные зашифрованы. Обнаружена попытка обхода защиты. Введите код разблокировки.</div>
+  </div>
+  <div class="win-notif-actions">
+    <button id="notif-ok">OK</button>
+  </div>
+</div>
+
+<!-- Red alert -->
+<div id="red-alert" class="red-alert hidden">
+  Замечена и остановлена<br>попытка обмануть систему!
+</div>
+
+<script>
+  let audioCtx = null;
+  let blockNodes = null;
+  let glitchTimer = null;
+  let started = false;
+  let clickCount = 0;
+  let timers = [];
+
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function makeDistortionCurve(amount) {
+    const n = 1024;
+    const curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = (i / (n / 2)) - 1;
+      curve[i] = Math.tanh(x * amount);
+    }
+    return curve;
+  }
+
+  // Жёсткий цифровой глитч: биткраш + дисторшн + стотатер
+  function playGlitch() {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const numClicks = 3 + Math.floor(Math.random() * 5);
+    const distCurve = makeDistortionCurve(5);
+
+    for (let c = 0; c < numClicks; c++) {
+      const start = now + c * (0.008 + Math.random() * 0.022);
+      const dur = 0.008 + Math.random() * 0.028;
+      const bufSize = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
+      const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        let v = Math.random() * 2 - 1;
+        v = Math.round(v * 4) / 4;
+        data[i] = v;
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buffer;
+
+      const shaper = audioCtx.createWaveShaper();
+      shaper.curve = distCurve;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = Math.random() > 0.5 ? 'highpass' : 'bandpass';
+      filter.frequency.value = 450 + Math.random() * 3200;
+      filter.Q.value = 6 + Math.random() * 16;
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.22, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+
+      src.connect(shaper);
+      shaper.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(start);
+    }
+  }
+
+  function scheduleGlitch() {
+    const delay = 170 + Math.random() * 480;
+    glitchTimer = setTimeout(() => {
+      if (audioCtx) playGlitch();
+      if (started) scheduleGlitch();
+    }, delay);
+  }
+
+  // Тяжёлый звук блокировки: низкий дрон + саб + сигнал
+  function startBlockSound() {
+    if (!audioCtx || blockNodes) return;
+    const distCurve = makeDistortionCurve(6);
+
+    const drone = audioCtx.createOscillator();
+    drone.type = 'sawtooth';
+    drone.frequency.value = 46;
+    const droneShaper = audioCtx.createWaveShaper();
+    droneShaper.curve = distCurve;
+    const droneGain = audioCtx.createGain();
+    droneGain.gain.value = 0.075;
+    drone.connect(droneShaper);
+    droneShaper.connect(droneGain);
+    droneGain.connect(audioCtx.destination);
+    drone.start();
+
+    const drone2 = audioCtx.createOscillator();
+    drone2.type = 'square';
+    drone2.frequency.value = 47.5;
+    const drone2Shaper = audioCtx.createWaveShaper();
+    drone2Shaper.curve = distCurve;
+    const drone2Gain = audioCtx.createGain();
+    drone2Gain.gain.value = 0.045;
+    drone2.connect(drone2Shaper);
+    drone2Shaper.connect(drone2Gain);
+    drone2Gain.connect(audioCtx.destination);
+    drone2.start();
+
+    const sub = audioCtx.createOscillator();
+    sub.type = 'sine';
+    sub.frequency.value = 32;
+    const subGain = audioCtx.createGain();
+    subGain.gain.value = 0.14;
+    sub.connect(subGain);
+    subGain.connect(audioCtx.destination);
+    sub.start();
+
+    const lfo = audioCtx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.value = 0.35;
+    const lfoGain = audioCtx.createGain();
+    lfoGain.gain.value = 2.5;
+    lfo.connect(lfoGain);
+    lfoGain.connect(drone.frequency);
+    lfo.start();
+
+    const beepInterval = setInterval(() => {
+      if (!audioCtx) return;
+      const t = audioCtx.currentTime;
+      const beep = audioCtx.createOscillator();
+      beep.type = 'square';
+      beep.frequency.value = 720;
+      const beepShaper = audioCtx.createWaveShaper();
+      beepShaper.curve = distCurve;
+      const beepGain = audioCtx.createGain();
+      beepGain.gain.setValueAtTime(0.065, t);
+      beepGain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      beep.connect(beepShaper);
+      beepShaper.connect(beepGain);
+      beepGain.connect(audioCtx.destination);
+      beep.start(t);
+      beep.stop(t + 0.16);
+    }, 850);
+
+    blockNodes = { drone, drone2, sub, lfo, beepInterval };
+  }
+
+  function stopAudio() {
+    if (blockNodes) {
+      try { blockNodes.drone.stop(); } catch (e) {}
+      try { blockNodes.drone2.stop(); } catch (e) {}
+      try { blockNodes.sub.stop(); } catch (e) {}
+      try { blockNodes.lfo.stop(); } catch (e) {}
+      if (blockNodes.beepInterval) clearInterval(blockNodes.beepInterval);
+      blockNodes = null;
+    }
+    if (audioCtx) {
+      try { audioCtx.close(); } catch (e) {}
+      audioCtx = null;
+    }
+  }
+
+  function clearTimers() {
+    timers.forEach(t => clearTimeout(t));
+    timers = [];
+    if (glitchTimer) {
+      clearTimeout(glitchTimer);
+      glitchTimer = null;
+    }
+  }
+
+  function transition(from, to) {
+    from.classList.add('fade');
+    setTimeout(() => {
+      from.classList.add('hidden');
+      from.classList.remove('fade');
+      to.classList.remove('hidden');
+      to.classList.add('fade');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          to.classList.remove('fade');
+        });
+      });
+    }, 140);
+  }
+
+  // Авто-подгонка ASCII-смерти под экран
+  function fitDeathArt() {
+    const el = document.getElementById('death-art');
+    const scene = document.getElementById('scene-red');
+    if (!el || scene.classList.contains('hidden')) return;
+    const lines = el.textContent.split('\n');
+    const cols = Math.max(...lines.map(l => l.length));
+    const rows = lines.length;
+    const availW = window.innerWidth * 0.96;
+    const availH = window.innerHeight * 0.9;
+    // моноширинный символ примерно 0.6em ширины, строка 0.82em высоты
+    const sizeByW = availW / (cols * 0.62);
+    const sizeByH = availH / (rows * 0.86);
+    const size = Math.max(4, Math.min(sizeByW, sizeByH, 16));
+    el.style.fontSize = size + 'px';
+  }
+  window.addEventListener('resize', fitDeathArt);
+
+  function startLock() {
+    if (started) return;
+    started = true;
+
+    document.documentElement.requestFullscreen().catch(() => {});
+    initAudio();
+    startBlockSound();
+    playGlitch();
+    scheduleGlitch();
+
+    const startScene = document.getElementById('start');
+    const bootScene = document.getElementById('scene-boot');
+    const redScene = document.getElementById('scene-red');
+    const blueScene = document.getElementById('scene-blue');
+
+    transition(startScene, bootScene);
+
+    timers.push(setTimeout(() => {
+      playGlitch();
+      transition(bootScene, redScene);
+      setTimeout(fitDeathArt, 20);
+    }, 1150));
+
+    timers.push(setTimeout(() => {
+      playGlitch();
+      transition(redScene, blueScene);
+    }, 2650));
+
+    timers.push(setTimeout(() => {
+      document.getElementById('win-notif').classList.remove('hidden');
+    }, 3150));
+  }
+
+  function exitLock() {
+    clearTimers();
+    stopAudio();
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+    document.querySelectorAll('.scene').forEach(s => {
+      s.classList.add('hidden');
+      s.classList.remove('fade');
+    });
+    document.getElementById('win-notif').classList.add('hidden');
+    document.getElementById('red-alert').classList.add('hidden');
+    document.getElementById('start').classList.remove('hidden');
+    document.getElementById('code-input').value = '';
+    started = false;
+    clickCount = 0;
+  }
+
+  function showRedAlert() {
+    const alert = document.getElementById('red-alert');
+    alert.classList.remove('hidden');
+    playGlitch();
+    setTimeout(() => playGlitch(), 120);
+    setTimeout(() => playGlitch(), 260);
+    setTimeout(() => {
+      alert.classList.add('hidden');
+    }, 2000);
+  }
+
+  document.addEventListener('click', () => {
+    if (!started) {
+      if (!document.getElementById('start').classList.contains('hidden')) {
+        startLock();
+      }
+    } else {
+      clickCount++;
+      if (clickCount >= 20) exitLock();
+    }
+  });
+
+  document.getElementById('enter-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    clickCount++;
+    if (clickCount >= 20) { exitLock(); return; }
+    showRedAlert();
+  });
+
+  document.getElementById('code-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      clickCount++;
+      if (clickCount >= 20) { exitLock(); return; }
+      showRedAlert();
+    }
+  });
+
+  document.getElementById('notif-ok').addEventListener('click', (e) => {
+    e.stopPropagation();
+    clickCount++;
+    if (clickCount >= 20) { exitLock(); return; }
+    document.getElementById('win-notif').classList.add('hidden');
+    showRedAlert();
+  });
+</script>
+</body>
+</html>
